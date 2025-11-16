@@ -1,0 +1,139 @@
+{
+  "name": "etc-reminder",
+  "displayName": "ETC Reminder",
+  "description": "Reminds developers to write ETC (Easier to Change) code. Inspired by 'The Pragmatic Programmer' book.",
+  "version": "1.0.0",
+  "publisher": "villalobos-05",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "etc",
+    "easy to change",
+    "pragmatic programmer",
+    "code quality",
+    "reminder",
+    "productivity"
+  ],
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#333037",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/villalobos-05/etc-reminder.git"
+  },
+  "bugs": {
+    "url": "https://github.com/villalobos-05/etc-reminder/issues"
+  },
+  "homepage": "https://github.com/villalobos-05/etc-reminder#readme",
+  "pricing": "Free",
+  "qna": "marketplace",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "etc-reminder.showReminder",
+        "title": "ETC: Show Reminder Now"
+      },
+      {
+        "command": "etc-reminder.resetTimer",
+        "title": "ETC: Reset Reminder Timer"
+      }
+    ],
+    "configuration": {
+      "title": "ETC Reminder",
+      "properties": {
+        "etcReminder.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable ETC reminders"
+        },
+        "etcReminder.intervalMinutes": {
+          "type": "number",
+          "default": 45,
+          "minimum": 1,
+          "maximum": 480,
+          "description": "Time interval between reminders (in minutes)"
+        },
+        "etcReminder.notificationType": {
+          "type": "string",
+          "enum": [
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "information",
+          "description": "Type of notification to display"
+        },
+        "etcReminder.requireActivity": {
+          "type": "boolean",
+          "default": true,
+          "description": "Only show reminders when the developer is actively coding"
+        },
+        "etcReminder.activityThresholdMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 30,
+          "description": "Minutes of inactivity before skipping reminders (requires 'requireActivity' to be enabled)"
+        },
+        "etcReminder.useCustomMessages": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use custom reminder messages alongside/instead of default ones"
+        },
+        "etcReminder.showOnlyCustomMessages": {
+          "type": "boolean",
+          "default": true,
+          "description": "If checked, it will only display custom messages, rather than custom messages mixed with the default reminder messages (requires 'useCustomMessages' to be enabled)"
+        },
+        "etcReminder.customMessages": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "description": "Custom reminder messages (requires 'useCustomMessages' to be enabled)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "pnpm run package",
+    "compile": "pnpm run check-types && pnpm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "pnpm run check-types && pnpm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "pnpm run compile-tests && pnpm run compile && pnpm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@types/sinon": "^20.0.0",
+    "@types/vscode": "^1.105.0",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2",
+    "esbuild": "^0.27.0",
+    "eslint": "^9.39.1",
+    "npm-run-all": "^4.1.5",
+    "sinon": "^21.0.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.3"
+  },
+  "packageManager": "pnpm@10.22.0"
+}

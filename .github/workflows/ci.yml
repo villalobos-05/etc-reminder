@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test-linux:
+    name: Test on Linux (Node ${{ matrix.node-version }})
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        shell: bash
+
+      - name: Check types
+        run: pnpm run check-types
+        shell: bash
+
+      - name: Lint code
+        run: pnpm run lint
+        shell: bash
+
+      - name: Compile
+        run: pnpm run compile
+        shell: bash
+
+      - name: Run tests
+        run: xvfb-run -a pnpm test
+        shell: bash
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-linux-node${{ matrix.node-version }}
+          path: |
+            out/
+            .vscode-test/
+          retention-days: 7
+
+  test-others:
+    name: Test on ${{ matrix.os }} (Node ${{ matrix.node-version }})
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+        node-version: [18.x, 20.x]
+      fail-fast: false
+
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    continue-on-error: true # Do not fail the workflow if any of these tests fail
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        shell: bash
+
+      - name: Check types
+        run: pnpm run check-types
+        shell: bash
+
+      - name: Lint code
+        run: pnpm run lint
+        shell: bash
+
+      - name: Compile
+        run: pnpm run compile
+        shell: bash
+
+      - name: Run tests
+        run: pnpm test
+        shell: bash
+
+  package:
+    name: Package Extension
+    runs-on: ubuntu-latest
+    needs: test-linux # Only requires Linux to pass
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        shell: bash
+
+      - name: Package extension
+        run: pnpm run package
+        shell: bash
+
+      - name: Install vsce
+        run: pnpm add -g @vscode/vsce
+        shell: bash
+
+      - name: Create VSIX
+        run: vsce package
+        shell: bash
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: etc-reminder-vsix
+          path: "*.vsix"
+          retention-days: 30
